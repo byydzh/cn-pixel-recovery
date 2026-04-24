@@ -1,0 +1,13 @@
+{
+  "num_samples": 200,
+  "mask_mode": "semantic",
+  "block_size": 4,
+  "font_size": 28,
+  "split_counts": {
+    "train": 140,
+    "test": 30,
+    "val": 30
+  },
+  "input_text": "D:\\cityu\\T2\\EE5811\\Project\\data\\raw\\comments_real.txt",
+  "lexicon": "D:\\cityu\\T2\\EE5811\\Project\\data\\raw\\lexicon_extended_v2.txt"
+}

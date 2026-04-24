@@ -1,0 +1,28 @@
+[project]
+name = "cn-pixel-recovery"
+version = "0.2.0"
+description = "Recover pixelated Chinese text via visual fingerprint lattice + LLM semantic proposal."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26.0",
+    "pillow>=10.0.0",
+    "openai>=1.0.0",
+    "httpx>=0.27.0",
+    "tqdm>=4.66.0",
+]
+
+[project.optional-dependencies]
+notebook = [
+    "matplotlib>=3.8.0",
+    "ipykernel>=7.2.0",
+    "jupyter>=1.0.0",
+]
+test = ["pytest>=8.0.0"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cn_pixel"]

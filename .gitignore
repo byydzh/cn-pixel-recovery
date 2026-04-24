@@ -1,0 +1,185 @@
+# =============================================================================
+# Whitelist .gitignore for public GitHub repo (cn-pixel-recovery)
+# =============================================================================
+# Strategy: ignore everything by default; explicitly un-ignore only the
+# minimum clean production code + reproducibility data.
+#
+# Excluded by intent:
+#   - All docs/ (internal phase reports & task plans)
+#   - All results/ (internal eval evidence)
+#   - 24 dead-code files in src/cn_pixel/ (kept locally for history but not
+#     on the live eval path per docs/PRODUCTION_FILES.md)
+#   - Phase 12 post-hoc diagnostic scripts (scripts/phase12_*.py)
+#   - char_fingerprint cache (regenerable on first eval run)
+#   - notebooks (un-ignore the one final demo you submit)
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 1. Root: ignore everything; whitelist project entries only
+# -----------------------------------------------------------------------------
+/*
+
+!/.gitignore
+!/README.md
+!/pyproject.toml
+!/uv.lock
+!/src/
+!/scripts/
+!/tests/
+!/notebooks/
+!/data/
+!/results/
+
+# -----------------------------------------------------------------------------
+# 2. src/cn_pixel/ — only the 22 live production files
+# -----------------------------------------------------------------------------
+# (Per docs/PRODUCTION_FILES.md inventory. The 24 excluded files are dead
+#  code from earlier phases — pipeline.py, annotate/, eval/, proposal/,
+#  rerank/, utils/, data/masking.py, data/web_capture.py,
+#  decode/multi_region_decoder.py, verify/radical_classifier.py.)
+src/**
+
+!src/cn_pixel/
+!src/cn_pixel/__init__.py
+
+!src/cn_pixel/data/
+!src/cn_pixel/data/__init__.py
+!src/cn_pixel/data/render.py
+
+!src/cn_pixel/decode/
+!src/cn_pixel/decode/__init__.py
+!src/cn_pixel/decode/bigram_lm.py
+!src/cn_pixel/decode/span_decoder.py
+!src/cn_pixel/decode/visual_lattice.py
+!src/cn_pixel/decode/viterbi.py
+
+!src/cn_pixel/detect/
+!src/cn_pixel/detect/__init__.py
+!src/cn_pixel/detect/mosaic_detector.py
+!src/cn_pixel/detect/param_estimator.py
+
+!src/cn_pixel/lm/
+!src/cn_pixel/lm/__init__.py
+!src/cn_pixel/lm/call_cache.py
+!src/cn_pixel/lm/lmstudio.py
+!src/cn_pixel/lm/proposer.py
+!src/cn_pixel/lm/semantic_analyzer.py
+
+!src/cn_pixel/verify/
+!src/cn_pixel/verify/__init__.py
+!src/cn_pixel/verify/block_match.py
+!src/cn_pixel/verify/char_fingerprint.py
+!src/cn_pixel/verify/render_and_score.py
+!src/cn_pixel/verify/stroke_features.py
+!src/cn_pixel/verify/visual_descriptors.py
+
+# -----------------------------------------------------------------------------
+# 3. scripts/ — production entrypoints only
+# -----------------------------------------------------------------------------
+scripts/*
+!scripts/eval_wechat_pipeline.py
+!scripts/phase11_eval_render_match.py
+!scripts/eval_synthetic_pipeline.py
+!scripts/baseline_vlm_only.py
+
+# -----------------------------------------------------------------------------
+# 4. tests/ — keep all (only import from live src per audit)
+# -----------------------------------------------------------------------------
+# (recursive include works since /tests/ is unignored)
+
+# -----------------------------------------------------------------------------
+# 5. notebooks/ — pick ONE demo notebook to submit
+# -----------------------------------------------------------------------------
+notebooks/*
+!notebooks/00_final_demo.ipynb
+
+# -----------------------------------------------------------------------------
+# 6. data/ — minimal reproducibility set: 210 samples + small LM/dictionaries
+# -----------------------------------------------------------------------------
+data/*
+!data/wechat_screenshots/
+!data/cache/
+
+# 6a. wechat_screenshots: ship metadata only.  The 210 PNG pairs (~20 MB) are
+#     derived images — this repo is a code + results publication, not a dataset
+#     release.  The notebook's image-display cells degrade gracefully when PNGs
+#     are absent (§5, §9, §10 skip imshow with a "PNG not shipped" message).
+data/wechat_screenshots/*
+!data/wechat_screenshots/metadata.jsonl
+
+# 6b. cache: small JSONs only (bigram LM + name/place priors)
+#     char_fingerprint/*.npz (279 MB) is regenerable on first run.
+#     radical_map.json is only used by dead code, dropped.
+data/cache/*
+!data/cache/bigram_lm.json
+!data/cache/surname_prior.json
+!data/cache/given_name_chars.json
+!data/cache/place_name_chars.json
+
+# 6c. synthetic bs=4 benchmark: metadata + summary only, no PNGs (same rationale
+#     as §6a).  The notebook reads aggregate numbers from `results/synthetic/` —
+#     it does not open synthetic PNG files.
+!data/synthetic/
+data/synthetic/*
+!data/synthetic/blocksize_4/
+data/synthetic/blocksize_4/*
+!data/synthetic/blocksize_4/metadata.jsonl
+!data/synthetic/blocksize_4/summary.json
+
+# -----------------------------------------------------------------------------
+# 7. results/ — minimal benchmark evidence (WeChat SOTA + synthetic non-regression)
+# -----------------------------------------------------------------------------
+results/*
+!results/phase7_wechat/
+!results/synthetic/
+results/phase7_wechat/*
+results/synthetic/*
+
+# WeChat 210 SOTA: length-fix architecture 28.6% EM
+!results/phase7_wechat/eval_phase11_lengthfix_210.json
+
+# VLM-only baseline: same 210 samples, no pipeline (for demo notebook comparison)
+!results/phase7_wechat/baseline_vlm_only_210.json
+
+# Same-state pipeline replay against the Apr 24 VLM cache — the apples-to-apples
+# control the notebook's §7 and §8 compare against the VLM-only baseline above.
+!results/phase7_wechat/eval_phase12_combo_replay_lengthfix_only_210.json
+
+# Synthetic bs=4 200-sample non-regression: 75.0% EM / 86.1% CharAcc
+!results/synthetic/eval_blocksize_4.json
+
+# Per-sample pipeline debug traces are NOT shipped.  They are derived from running
+# the pipeline and the notebook's §9 walkthrough has a graceful fallback that
+# prints the module structure without loading an actual trace.  To regenerate,
+# re-run `eval_wechat_pipeline.py --dump-traces`.
+
+# -----------------------------------------------------------------------------
+# 8. Defense-in-depth excludes (already covered by /* but explicit for safety)
+# -----------------------------------------------------------------------------
+# Sensitive
+.env
+.env.*
+*.key
+
+# Python build / venv
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+.uv/
+*.egg-info/
+build/
+dist/
+
+# Tool / editor / OS
+.vscode/
+.idea/
+.claude/
+.cursor/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+Thumbs.db
+.playwright-mcp/
